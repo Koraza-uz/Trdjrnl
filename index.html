@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forex Trading Jurnal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --border: #1e2d45;
+    --accent: #00d4aa;
+    --accent2: #ff4757;
+    --accent3: #ffd32a;
+    --text: #e8edf5;
+    --muted: #5a6a82;
+    --win: #00d4aa;
+    --loss: #ff4757;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 20%, rgba(0,212,170,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,71,87,0.04) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,14,23,0.92);
+  }
+  .logo {
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+  .header-date {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* LAYOUT */
+  .container { max-width: 1200px; margin: 0 auto; padding: 28px 24px; }
+
+  /* STATS CARDS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--accent); }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .stat-card.green::before { background: var(--win); }
+  .stat-card.red::before { background: var(--loss); }
+  .stat-card.yellow::before { background: var(--accent3); }
+  .stat-card.blue::before { background: #4d8fff; }
+  .stat-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .stat-value.pos { color: var(--win); }
+  .stat-value.neg { color: var(--loss); }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    width: fit-content;
+  }
+  .tab {
+    padding: 8px 20px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  /* FORM */
+  .form-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .form-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+  }
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(0,212,170,0.1);
+  }
+  select option { background: var(--surface2); }
+  textarea { resize: vertical; min-height: 70px; font-size: 0.8rem; }
+
+  .direction-toggle {
+    display: flex;
+    gap: 8px;
+  }
+  .dir-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .dir-btn.buy.active { background: rgba(0,212,170,0.15); border-color: var(--win); color: var(--win); }
+  .dir-btn.sell.active { background: rgba(255,71,87,0.15); border-color: var(--loss); color: var(--loss); }
+
+  .btn-add {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 28px;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+  }
+  .btn-add:hover { background: #00f0c0; transform: translateY(-1px); }
+  .btn-add:active { transform: translateY(0); }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .table-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+  .trade-count {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    color: var(--muted);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th {
+    padding: 11px 16px;
+    text-align: left;
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  td {
+    padding: 13px 16px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .badge.buy { background: rgba(0,212,170,0.12); color: var(--win); border: 1px solid rgba(0,212,170,0.3); }
+  .badge.sell { background: rgba(255,71,87,0.12); color: var(--loss); border: 1px solid rgba(255,71,87,0.3); }
+  .pnl-pos { color: var(--win); font-weight: 700; }
+  .pnl-neg { color: var(--loss); font-weight: 700; }
+
+  .btn-del {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--sans);
+  }
+  .btn-del:hover { border-color: var(--loss); color: var(--loss); background: rgba(255,71,87,0.08); }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 0.85rem; }
+
+  /* CHART TAB */
+  .chart-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 160px;
+    margin-top: 16px;
+    padding-top: 20px;
+  }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    min-height: 4px;
+    transition: all 0.4s ease;
+    position: relative;
+  }
+  .bar.pos { background: linear-gradient(to top, #00a884, var(--win)); }
+  .bar.neg { background: linear-gradient(to top, #c43848, var(--loss)); transform-origin: bottom; }
+  .bar-label { font-family: var(--mono); font-size: 0.6rem; color: var(--muted); }
+  .bar-val { font-family: var(--mono); font-size: 0.65rem; color: var(--text); }
+
+  .no-data { text-align: center; color: var(--muted); padding: 40px; font-size: 0.85rem; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Scroll */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .container { padding: 16px 12px; }
+    header { padding: 14px 16px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    th:nth-child(n+6), td:nth-child(n+6) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">TRADE<span>LOG</span></div>
+  <div class="header-date" id="headerDate"></div>
+</header>
+
+<div class="container">
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card green">
+      <div class="stat-label">Jami P&L</div>
+      <div class="stat-value pos" id="totalPnl">$0.00</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Jami Savdolar</div>
+      <div class="stat-value" id="totalTrades">0</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Win Rate</div>
+      <div class="stat-value" id="winRate">0%</div>
+    </div>
+    <div class="stat-card yellow">
+      <div class="stat-label">Eng Yaxshi</div>
+      <div class="stat-value pos" id="bestTrade">$0.00</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Eng Yomon</div>
+      <div class="stat-value neg" id="worstTrade">$0.00</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('journal')">📋 Jurnal</button>
+    <button class="tab" onclick="switchTab('add')">➕ Savdo Qo'sh</button>
+    <button class="tab" onclick="switchTab('chart')">📊 Tahlil</button>
+  </div>
+
+  <!-- JOURNAL TAB -->
+  <div class="section active" id="tab-journal">
+    <div class="table-wrap">
+      <div class="table-header">
+        <span class="table-title">Savdolar Tarixi</span>
+        <span class="trade-count" id="tradeCountBadge">0 ta savdo</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Sana</th>
+              <th>Juftlik</th>
+              <th>Yo'nalish</th>
+              <th>Lot</th>
+              <th>Kirish</th>
+              <th>Chiqish</th>
+              <th>SL</th>
+              <th>TP</th>
+              <th>P&L</th>
+              <th>Izoh</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tradesBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState">
+          <div class="icon">📭</div>
+          <p>Hali savdo yo'q. Birinchi savdoni qo'shing!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD TAB -->
+  <div class="section" id="tab-add">
+    <div class="form-section">
+      <div class="form-title">Yangi Savdo</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Sana</label>
+          <input type="date" id="tradeDate">
+        </div>
+        <div class="form-group">
+          <label>Valyuta Juftligi</label>
+          <select id="tradePair">
+            <option>EUR/USD</option>
+            <option>GBP/USD</option>
+            <option>USD/JPY</option>
+            <option>USD/CHF</option>
+            <option>AUD/USD</option>
+            <option>NZD/USD</option>
+            <option>USD/CAD</option>
+            <option>EUR/GBP</option>
+            <option>EUR/JPY</option>
+            <option>GBP/JPY</option>
+            <option>XAU/USD</option>
+            <option>US30</option>
+            <option>NAS100</option>
+            <option>Boshqa</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Yo'nalish</label>
+          <div class="direction-toggle">
+            <button class="dir-btn buy active" id="btnBuy" onclick="setDir('BUY')">BUY</button>
+            <button class="dir-btn sell" id="btnSell" onclick="setDir('SELL')">SELL</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Lot Hajmi</label>
+          <input type="number" id="tradeLot" placeholder="0.01" step="0.01" min="0.01">
+        </div>
+        <div class="form-group">
+          <label>Kirish Narxi</label>
+          <input type="number" id="tradeEntry" placeholder="1.08500" step="0.00001">
+        </div>
+        <div class="form-group">
+          <label>Chiqish Narxi</label>
+          <input type="number" id="tradeExit" placeholder="1.09000" step="0.00001">
+        </div>
+        <div class="form-group">
+          <label>Stop Loss</label>
+          <input type="number" id="tradeSL" placeholder="1.08000" step="0.00001">
+        </div>
+        <div class="form-group">
+          <label>Take Profit</label>
+          <input type="number" id="tradeTP" placeholder="1.09500" step="0.00001">
+        </div>
+        <div class="form-group">
+          <label>P&L ($)</label>
+          <input type="number" id="tradePnl" placeholder="+125.50">
+        </div>
+        <div class="form-group">
+          <label>Sessiya</label>
+          <select id="tradeSession">
+            <option value="">—</option>
+            <option>London</option>
+            <option>New York</option>
+            <option>Tokyo</option>
+            <option>Sydney</option>
+            <option>Overlap</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Strategiya</label>
+          <select id="tradeStrategy">
+            <option value="">—</option>
+            <option>Trend Following</option>
+            <option>Breakout</option>
+            <option>Reversal</option>
+            <option>Scalping</option>
+            <option>News Trading</option>
+            <option>SMC/ICT</option>
+            <option>Supply & Demand</option>
+            <option>Price Action</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>His-tuyg'u</label>
+          <select id="tradeEmotion">
+            <option value="">—</option>
+            <option>😊 Tinch</option>
+            <option>😤 Bosimli</option>
+            <option>😰 Qo'rqinchli</option>
+            <option>😡 G'azablangan</option>
+            <option>🤩 Ishonchli</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>Izoh / Tahlil</label>
+        <textarea id="tradeNote" placeholder="Bu savdo haqida nima o'ylaysiz? Nima yaxshi yoki yomon ketdi?"></textarea>
+      </div>
+      <button class="btn-add" onclick="addTrade()">✓ Savdoni Saqlash</button>
+    </div>
+  </div>
+
+  <!-- CHART TAB -->
+  <div class="section" id="tab-chart">
+    <div class="chart-area">
+      <div class="form-title">P&L Dinamikasi</div>
+      <div id="chartContent">
+        <div class="no-data">Hali yetarli ma'lumot yo'q</div>
+      </div>
+    </div>
+
+    <br>
+
+    <div class="stats-grid" style="margin-top:0;">
+      <div class="stat-card blue">
+        <div class="stat-label">Eng Ko'p Juftlik</div>
+        <div class="stat-value" id="topPair" style="font-size:1.1rem;">—</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">O'rtacha Win</div>
+        <div class="stat-value pos" id="avgWin">$0</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">O'rtacha Loss</div>
+        <div class="stat-value neg" id="avgLoss">$0</div>
+      </div>
+      <div class="stat-card yellow">
+        <div class="stat-label">Profit Factor</div>
+        <div class="stat-value" id="profitFactor">0</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let trades = JSON.parse(localStorage.getItem('forexTrades') || '[]');
+let direction = 'BUY';
+
+// Init date
+document.getElementById('tradeDate').valueAsDate = new Date();
+document.getElementById('headerDate').textContent = new Date().toLocaleDateString('uz-UZ', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+function switchTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'chart') renderChart();
+}
+
+function setDir(d) {
+  direction = d;
+  document.getElementById('btnBuy').classList.toggle('active', d === 'BUY');
+  document.getElementById('btnSell').classList.toggle('active', d === 'SELL');
+}
+
+function addTrade() {
+  const date = document.getElementById('tradeDate').value;
+  const pair = document.getElementById('tradePair').value;
+  const lot = parseFloat(document.getElementById('tradeLot').value) || 0;
+  const entry = parseFloat(document.getElementById('tradeEntry').value) || 0;
+  const exit = parseFloat(document.getElementById('tradeExit').value) || 0;
+  const sl = document.getElementById('tradeSL').value;
+  const tp = document.getElementById('tradeTP').value;
+  const pnl = parseFloat(document.getElementById('tradePnl').value) || 0;
+  const note = document.getElementById('tradeNote').value;
+  const session = document.getElementById('tradeSession').value;
+  const strategy = document.getElementById('tradeStrategy').value;
+  const emotion = document.getElementById('tradeEmotion').value;
+
+  if (!date || !pair || !entry) {
+    alert('Iltimos, sana, juftlik va kirish narxini kiriting!');
+    return;
+  }
+
+  trades.unshift({ id: Date.now(), date, pair, direction, lot, entry, exit, sl, tp, pnl, note, session, strategy, emotion });
+  localStorage.setItem('forexTrades', JSON.stringify(trades));
+
+  // Reset
+  document.getElementById('tradeLot').value = '';
+  document.getElementById('tradeEntry').value = '';
+  document.getElementById('tradeExit').value = '';
+  document.getElementById('tradeSL').value = '';
+  document.getElementById('tradeTP').value = '';
+  document.getElementById('tradePnl').value = '';
+  document.getElementById('tradeNote').value = '';
+  document.getElementById('tradeSession').value = '';
+  document.getElementById('tradeStrategy').value = '';
+  document.getElementById('tradeEmotion').value = '';
+
+  renderTable();
+  updateStats();
+  switchTabDirect('journal');
+}
+
+function switchTabDirect(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('.tab')[0].classList.add('active');
+}
+
+function deleteTrade(id) {
+  if (!confirm('Bu savdoni o\'chirishni xohlaysizmi?')) return;
+  trades = trades.filter(t => t.id !== id);
+  localStorage.setItem('forexTrades', JSON.stringify(trades));
+  renderTable();
+  updateStats();
+}
+
+function renderTable() {
+  const body = document.getElementById('tradesBody');
+  const empty = document.getElementById('emptyState');
+  document.getElementById('tradeCountBadge').textContent = trades.length + ' ta savdo';
+
+  if (trades.length === 0) {
+    body.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  body.innerHTML = trades.map(t => `
+    <tr>
+      <td style="color:var(--muted)">${t.date}</td>
+      <td style="color:var(--text);font-weight:700">${t.pair}</td>
+      <td><span class="badge ${t.direction.toLowerCase()}">${t.direction}</span></td>
+      <td>${t.lot || '—'}</td>
+      <td>${t.entry}</td>
+      <td>${t.exit || '—'}</td>
+      <td style="color:var(--loss)">${t.sl || '—'}</td>
+      <td style="color:var(--win)">${t.tp || '—'}</td>
+      <td class="${t.pnl >= 0 ? 'pnl-pos' : 'pnl-neg'}">${t.pnl >= 0 ? '+' : ''}$${parseFloat(t.pnl).toFixed(2)}</td>
+      <td style="color:var(--muted);font-size:0.72rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;">${t.note || '—'}</td>
+      <td><button class="btn-del" onclick="deleteTrade(${t.id})">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function updateStats() {
+  const total = trades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0);
+  const wins = trades.filter(t => t.pnl > 0);
+  const losses = trades.filter(t => t.pnl < 0);
+  const wr = trades.length ? Math.round(wins.length / trades.length * 100) : 0;
+  const best = trades.length ? Math.max(...trades.map(t => parseFloat(t.pnl) || 0)) : 0;
+  const worst = trades.length ? Math.min(...trades.map(t => parseFloat(t.pnl) || 0)) : 0;
+
+  const el = document.getElementById('totalPnl');
+  el.textContent = (total >= 0 ? '+' : '') + '$' + total.toFixed(2);
+  el.className = 'stat-value ' + (total >= 0 ? 'pos' : 'neg');
+
+  document.getElementById('totalTrades').textContent = trades.length;
+  document.getElementById('winRate').textContent = wr + '%';
+  document.getElementById('bestTrade').textContent = '+$' + best.toFixed(2);
+  document.getElementById('worstTrade').textContent = '$' + worst.toFixed(2);
+
+  // Chart stats
+  const avgWin = wins.length ? wins.reduce((s,t)=>s+t.pnl,0)/wins.length : 0;
+  const avgLoss = losses.length ? losses.reduce((s,t)=>s+t.pnl,0)/losses.length : 0;
+  const grossW = wins.reduce((s,t)=>s+t.pnl,0);
+  const grossL = Math.abs(losses.reduce((s,t)=>s+t.pnl,0));
+  const pf = grossL > 0 ? (grossW/grossL).toFixed(2) : '∞';
+
+  document.getElementById('avgWin').textContent = '+$' + avgWin.toFixed(2);
+  document.getElementById('avgLoss').textContent = '$' + avgLoss.toFixed(2);
+  document.getElementById('profitFactor').textContent = pf;
+
+  // Top pair
+  const pairCount = {};
+  trades.forEach(t => { pairCount[t.pair] = (pairCount[t.pair] || 0) + 1; });
+  const topPair = Object.entries(pairCount).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('topPair').textContent = topPair ? topPair[0] : '—';
+}
+
+function renderChart() {
+  const chartContent = document.getElementById('chartContent');
+  if (trades.length < 2) {
+    chartContent.innerHTML = '<div class="no-data">Grafik uchun kamida 2 ta savdo kerak</div>';
+    return;
+  }
+
+  // Last 10 trades (reversed for chronological)
+  const last = [...trades].reverse().slice(-10);
+  const maxAbs = Math.max(...last.map(t => Math.abs(parseFloat(t.pnl) || 0))) || 1;
+
+  const bars = last.map(t => {
+    const pnl = parseFloat(t.pnl) || 0;
+    const h = Math.max(8, Math.round((Math.abs(pnl) / maxAbs) * 120));
+    const cls = pnl >= 0 ? 'pos' : 'neg';
+    return `
+      <div class="bar-wrap">
+        <div class="bar-val" style="color:${pnl>=0?'var(--win)':'var(--loss)'}">${pnl>=0?'+':''}${pnl.toFixed(0)}</div>
+        <div class="bar ${cls}" style="height:${h}px"></div>
+        <div class="bar-label">${t.pair.replace('/','')}</div>
+      </div>
+    `;
+  }).join('');
+
+  chartContent.innerHTML = `
+    <div style="font-size:0.72rem;color:var(--muted);margin-bottom:4px;">So'nggi ${last.length} ta savdo P&L ($)</div>
+    <div class="chart-bars">${bars}</div>
+  `;
+}
+
+// Init
+renderTable();
+updateStats();
+</script>
+</body>
+</html>
